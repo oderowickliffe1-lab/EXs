@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+
+    // 1. UserProfile Validation Helper
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['id', 'username', 'displayName'])
+        && data.id is string
+        && data.username is string && data.username.size() <= 100
+        && data.displayName is string && data.displayName.size() <= 100;
+    }
+
+    // 2. StalkerMetric Validation Helper
+    function isValidStalkerMetric(data) {
+      return data.keys().hasAll(['visitorId', 'username'])
+        && data.visitorId is string
+        && data.username is string;
+    }
+
+    // 3. FeedPost Validation Helper
+    function isValidFeedPost(data) {
+      return data.keys().hasAll(['id', 'userId', 'username'])
+        && data.id is string
+        && data.userId is string
+        && data.username is string;
+    }
+
+    // 4. OnboardingAnswer Validation Helper
+    function isValidOnboarding(data) {
+      return data.keys().hasAll(['userId', 'exName'])
+        && data.userId is string
+        && data.exName is string;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidUserProfile(incoming());
+      allow delete: if false;
+
+      match /stalkers/{stalkerId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidStalkerMetric(incoming()) && isValidId(stalkerId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /feed/{postId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidFeedPost(incoming()) && isValidId(postId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /onboarding/config {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidOnboarding(incoming());
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

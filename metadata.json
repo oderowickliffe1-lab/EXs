@@ -1,0 +1,11 @@
+{
+  "name": "EX’s",
+  "description": "An emotionally intelligent social platform with relationship energy mapping, stalker detection, and ex-signal engine.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

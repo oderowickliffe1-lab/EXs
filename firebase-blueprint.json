@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Stores user profiles with their identity details, bio, and relationship metrics.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "statusRingState": { "type": "string", "enum": ["DEFAULT", "ACTIVE_STALKER", "EMOTIONAL_PULSE"] },
+        "verified": { "type": "boolean" },
+        "biography": { "type": "string" },
+        "moodTheme": { "type": "string" },
+        "relationshipMultiplier": { "type": "number" },
+        "viewCount": { "type": "number" }
+      },
+      "required": ["id", "username", "displayName"]
+    },
+    "StalkerMetric": {
+      "title": "StalkerMetric",
+      "description": "Calculated stalking metrics and visitor behavior patterns.",
+      "type": "object",
+      "properties": {
+        "visitorId": { "type": "string" },
+        "username": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "viewCount": { "type": "number" },
+        "storyWatches": { "type": "number" },
+        "repeatedSearches": { "type": "number" },
+        "pauseDurationSeconds": { "type": "number" },
+        "revisitIntervalHours": { "type": "number" },
+        "interactionTimeline": { "type": "array" },
+        "score": { "type": "number" },
+        "rank": { "type": "number" },
+        "lastActiveTime": { "type": "string" },
+        "lateNightVisit": { "type": "boolean" },
+        "exSignalDetected": { "type": "boolean" }
+      },
+      "required": ["visitorId", "username"]
+    },
+    "FeedPost": {
+      "title": "FeedPost",
+      "description": "A post in the application feed with likes, comments, and ex signals.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "mediaType": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "caption": { "type": "string" },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "comments": { "type": "array" },
+        "date": { "type": "string" },
+        "liked": { "type": "boolean" },
+        "exSignalScore": { "type": "number" },
+        "stalkIntensityRating": { "type": "number" },
+        "interestHeatmapValue": { "type": "number" }
+      },
+      "required": ["id", "userId", "username"]
+    },
+    "OnboardingAnswer": {
+      "title": "OnboardingAnswer",
+      "description": "The onboarding choices entered by the logged in user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "exName": { "type": "string" },
+        "intensityRange": { "type": "number" },
+        "stalkingDetectionsEnabled": { "type": "boolean" },
+        "exMoodMapping": { "type": "string" },
+        "privacyConsent": { "type": "boolean" },
+        "contactSyncConsent": { "type": "boolean" }
+      },
+      "required": ["userId", "exName"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Collection of registered user profiles."
+    },
+    "/users/{userId}/stalkers/{stalkerId}": {
+      "schema": "StalkerMetric",
+      "description": "Collection of stalkers for a specific user."
+    },
+    "/users/{userId}/feed/{postId}": {
+      "schema": "FeedPost",
+      "description": "Collection of feed posts under a user's feed cluster."
+    },
+    "/users/{userId}/onboarding/config": {
+      "schema": "OnboardingAnswer",
+      "description": "User specific onboarding choices."
+    }
+  }
+}
